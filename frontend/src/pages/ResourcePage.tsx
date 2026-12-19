@@ -291,6 +291,23 @@ export default function ResourcePage({ resource }: { resource: ResourceName }) {
     }
   }
 
+  async function downloadTicket(record: Item) {
+    setError('')
+    try {
+      const { data } = await api.get<Blob>(`/reservations/${record.id}/ticket/download`, { responseType: 'blob' })
+      const url = URL.createObjectURL(data)
+      const link = document.createElement('a')
+      link.href = url
+      link.download = `ticket-${String(record.code)}.pdf`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      URL.revokeObjectURL(url)
+    } catch (reason) {
+      setError(getErrorMessage(reason))
+    }
+  }
+
   async function showRelated(record: Item) {
     setError('')
     try {
@@ -419,7 +436,7 @@ export default function ResourcePage({ resource }: { resource: ResourceName }) {
       {ticket && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setTicket(null) }}><section className="modal-card ticket-modal" role="dialog" aria-modal="true">
         <div className="modal-heading"><div><p className="eyebrow">BILLET DE VOYAGE</p><h2>{String(ticket.code)}</h2></div><button className="icon-button" onClick={() => setTicket(null)} aria-label="Fermer"><X size={19} /></button></div>
         <div className="ticket-details"><p><span>Passager</span><strong>{String((ticket.customer as Record<string, unknown> | undefined)?.name ?? '—')}</strong></p><p><span>Itinéraire</span><strong>{String((ticket.trip as Record<string, unknown> | undefined)?.origin ?? '—')} → {String((ticket.trip as Record<string, unknown> | undefined)?.destination ?? '—')}</strong></p><p><span>Places</span><strong>{String(ticket.seat_count)}</strong></p><p><span>Billet</span><strong>{String(((ticket.tickets as Item[] | undefined)?.[0])?.ticket_number ?? '—')}</strong></p></div>
-        <div className="modal-actions"><button className="button button-secondary" onClick={() => setTicket(null)}>Fermer</button><button className="button button-primary" onClick={() => window.print()}><Download size={16} /> Imprimer</button></div>
+        <div className="modal-actions"><button className="button button-secondary" onClick={() => setTicket(null)}>Fermer</button><button className="button button-primary" onClick={() => void downloadTicket(ticket)}><Download size={16} /> Télécharger PDF</button></div>
       </section></div>}
 
       {related && <div className="modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget) setRelated(null) }}><section className="modal-card" role="dialog" aria-modal="true">

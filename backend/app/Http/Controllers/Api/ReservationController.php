@@ -3,15 +3,19 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Mail\ReservationTicketMail;
 use App\Models\Reservation;
 use App\Models\Ticket;
 use App\Models\Trip;
+use App\Services\TicketPdfService;
 use App\Support\TenantContext;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Throwable;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -96,7 +100,19 @@ class ReservationController extends Controller
             return $reservation;
         });
 
-        return response()->json($reservation->load(['trip', 'customer', 'tickets', 'payments']), 201);
+        $reservation->load(['agency', 'trip', 'customer', 'tickets', 'payments']);
+
+        if ($reservation->customer->email) {
+            try {
+                $pdfPath = app(TicketPdfService::class)->generate($reservation);
+                Mail::to($reservation->customer->email)->send(new ReservationTicketMail($reservation, $pdfPath));
+                app(TicketPdfService::class)->remove($pdfPath);
+            } catch (Throwable $exception) {
+                report($exception);
+            }
+        }
+
+        return response()->json($reservation, 201);
     }
 
     public function update(Request $request, int $id): JsonResponse
@@ -173,5 +189,22 @@ class ReservationController extends Controller
         }
 
         return response()->json($reservation);
+    }
+
+    public function downloadTicket(int $id)
+    {
+        $reservation = Reservation::query()->with(['agency', 'trip', 'customer', 'tickets'])->findOrFail($id);
+
+        if ($reservation->status === 'cancelled') {
+            abort(404, 'Le billet de cette réservation n’est plus valide.');
+        }
+
+        $pdfPath = app(TicketPdfService::class)->generate($reservation);
+
+        return response()->download(
+            $pdfPath,
+            'ticket-'.$reservation->code.'.pdf',
+            ['Content-Type' => 'application/pdf'],
+        )->deleteFileAfterSend(true);
     }
 }

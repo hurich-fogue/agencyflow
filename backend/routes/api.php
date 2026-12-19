@@ -61,6 +61,7 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function (): void {
         Route::match(['put', 'patch'], '/trips/{trip}', [TripController::class, 'update'])->middleware('permission:trips.manage');
         Route::delete('/trips/{trip}', [TripController::class, 'destroy'])->middleware('permission:trips.manage');
         Route::get('/reservations/{id}/ticket', [ReservationController::class, 'ticket'])->middleware('permission:reservations.view');
+        Route::get('/reservations/{id}/ticket/download', [ReservationController::class, 'downloadTicket'])->middleware('permission:reservations.view');
         Route::patch('/reservations/{id}/cancel', [ReservationController::class, 'cancel'])->middleware('permission:reservations.manage');
         Route::get('/reservations', [ReservationController::class, 'index'])->middleware('permission:reservations.view');
         Route::post('/reservations', [ReservationController::class, 'store'])->middleware('permission:reservations.manage');
