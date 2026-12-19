@@ -71,6 +71,8 @@ const config: Record<ResourceName, ResourceConfig> = {
       { key: 'trip_id', label: 'Voyage', type: 'select', remote: '/trips', required: true, createOnly: true },
       { key: 'customer_id', label: 'Client', type: 'select', remote: '/customers', required: true },
       { key: 'seat_count', label: 'Nombre de places', type: 'number', required: true },
+      { key: 'seat_number', label: 'Numéro de siège', createOnly: true },
+      { key: 'parcel_id', label: 'Colis associé', type: 'select', remote: '/parcels', createOnly: true },
       { key: 'payment_method', label: 'Paiement immédiat (facultatif)', type: 'select', options: options('Aucun|', 'Espèces|cash', 'Mobile Money|mobile_money', 'Virement|bank_transfer', 'Carte|card'), createOnly: true },
     ],
   },

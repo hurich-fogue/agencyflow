@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Reservation extends TenantModel
 {
     protected $fillable = [
-        'trip_id', 'customer_id', 'created_by', 'code', 'seat_count', 'total_amount_xaf', 'status',
+        'trip_id', 'customer_id', 'parcel_id', 'created_by', 'code', 'seat_count', 'seat_number', 'total_amount_xaf', 'status',
     ];
 
     public function trip(): BelongsTo
@@ -19,6 +19,11 @@ class Reservation extends TenantModel
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);
+    }
+
+    public function parcel(): BelongsTo
+    {
+        return $this->belongsTo(Parcel::class);
     }
 
     public function tickets(): HasMany

@@ -23,7 +23,7 @@ class ReservationController extends Controller
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Reservation::query()->with(['trip', 'customer', 'tickets']);
+        $query = Reservation::query()->with(['trip', 'customer', 'parcel', 'tickets']);
         $search = trim((string) $request->query('search', ''));
 
         if ($search !== '') {
@@ -39,7 +39,7 @@ class ReservationController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        return response()->json(Reservation::query()->with(['trip', 'customer', 'tickets', 'payments'])->findOrFail($id));
+        return response()->json(Reservation::query()->with(['trip', 'customer', 'parcel', 'tickets', 'payments'])->findOrFail($id));
     }
 
     public function store(Request $request): JsonResponse
@@ -47,7 +47,9 @@ class ReservationController extends Controller
         $validated = $request->validate([
             'trip_id' => ['required', Rule::exists('trips', 'id')->where('agency_id', app(TenantContext::class)->agencyId())],
             'customer_id' => ['required', Rule::exists('customers', 'id')->where('agency_id', app(TenantContext::class)->agencyId())],
+            'parcel_id' => ['nullable', Rule::exists('parcels', 'id')->where('agency_id', app(TenantContext::class)->agencyId())],
             'seat_count' => ['sometimes', 'integer', 'min:1', 'max:10'],
+            'seat_number' => ['nullable', 'string', 'max:32'],
             'payment_method' => ['nullable', Rule::in(['cash', 'mobile_money', 'bank_transfer', 'card'])],
         ]);
 
@@ -71,9 +73,11 @@ class ReservationController extends Controller
             $reservation = Reservation::query()->create([
                 'trip_id' => $trip->id,
                 'customer_id' => $validated['customer_id'],
+                'parcel_id' => $validated['parcel_id'] ?? null,
                 'created_by' => $request->user()->id,
                 'code' => 'RSV-'.Str::upper(Str::random(10)),
                 'seat_count' => $seatCount,
+                'seat_number' => $validated['seat_number'] ?? null,
                 'total_amount_xaf' => $trip->ticket_price_xaf * $seatCount,
                 'status' => 'confirmed',
             ]);
@@ -100,7 +104,7 @@ class ReservationController extends Controller
             return $reservation;
         });
 
-        $reservation->load(['agency', 'trip', 'customer', 'tickets', 'payments']);
+        $reservation->load(['agency', 'trip', 'customer', 'parcel', 'tickets', 'payments']);
 
         if ($reservation->customer->email) {
             try {
@@ -182,7 +186,7 @@ class ReservationController extends Controller
 
     public function ticket(int $id): JsonResponse
     {
-        $reservation = Reservation::query()->with(['trip', 'customer', 'tickets'])->findOrFail($id);
+        $reservation = Reservation::query()->with(['trip', 'customer', 'parcel', 'tickets'])->findOrFail($id);
 
         if ($reservation->status === 'cancelled') {
             abort(404, 'Le billet de cette réservation n’est plus valide.');
@@ -193,7 +197,7 @@ class ReservationController extends Controller
 
     public function downloadTicket(int $id)
     {
-        $reservation = Reservation::query()->with(['agency', 'trip', 'customer', 'tickets'])->findOrFail($id);
+        $reservation = Reservation::query()->with(['agency', 'trip', 'customer', 'parcel', 'tickets'])->findOrFail($id);
 
         if ($reservation->status === 'cancelled') {
             abort(404, 'Le billet de cette réservation n’est plus valide.');
