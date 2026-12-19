@@ -8,6 +8,7 @@ import { startScrollReveal } from './scroll-reveal'
 
 const BillingPage = lazy(() => import('./pages/BillingPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const CustomersPage = lazy(() => import('./pages/CustomersPage'))
 const DashboardWidgetsPage = lazy(() => import('./pages/DashboardWidgetsPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const MessagesPage = lazy(() => import('./pages/MessagesPage'))
@@ -52,7 +53,7 @@ function AppRoutes() {
             <Route path="trips" element={<ResourcePage resource="trips" />} />
             <Route path="reservations" element={<ResourcePage resource="reservations" />} />
             <Route path="parcels" element={<ResourcePage resource="parcels" />} />
-            <Route path="customers" element={<ResourcePage resource="customers" />} />
+            <Route path="customers" element={<CustomersPage />} />
             <Route path="payments" element={<ResourcePage resource="payments" />} />
             <Route path="expenses" element={<ResourcePage resource="expenses" />} />
             <Route path="reports" element={<ReportsPage />} />

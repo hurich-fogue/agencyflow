@@ -7,14 +7,36 @@ use App\Models\Reservation;
 use App\Support\TenantContext;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 class CustomerController extends TenantCrudController
 {
+    public function index(Request $request): JsonResponse
+    {
+        $query = Customer::query()
+            ->withCount('reservations')
+            ->withSum('reservations', 'total_amount_xaf');
+        $search = trim((string) $request->query('search', ''));
+
+        if ($search !== '') {
+            $query->where(function ($builder) use ($search): void {
+                $builder->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('phone', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%')
+                    ->orWhere('identity_number', 'like', '%'.$search.'%');
+            });
+        }
+
+        return response()->json($query->latest()->paginate(
+            min(max($request->integer('per_page', 15), 1), 100)
+        ));
+    }
+
     public function history(int $id): JsonResponse
     {
         $customer = Customer::query()->with(['reservations' => fn ($query) => $query
-            ->with(['trip', 'tickets', 'payments'])
+            ->with(['trip', 'parcel', 'tickets', 'payments'])
             ->latest()])
             ->findOrFail($id);
 
