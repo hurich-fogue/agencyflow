@@ -249,6 +249,11 @@ tbody tr:hover { background: #fbfcff; }
 .report-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 html.dark .availability-form { border-color: #29364d; }
 .plans-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; align-items: stretch; }
+.plan-comparison { margin-top: 4px; }
+.plan-comparison th:not(:first-child), .plan-comparison td:not(:first-child) { text-align: center; }
+.plan-comparison td strong { color: #34445e; }
+.plan-comparison td { min-width: 150px; }
+html.dark .plan-comparison td strong { color: #d9e1ef; }
 .plan-card { position: relative; display: flex; flex-direction: column; padding: 20px 17px 17px; border: 1px solid #e7ecf4; border-radius: 13px; background: white; }
 .plan-card.plan-featured { border-color: #93aaf4; box-shadow: 0 7px 22px #315ce815; }
 .plan-tag { position: absolute; top: -11px; right: 12px; display: flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: 50px; color: white; background: #315ce8; font-size: 9px; font-weight: 700; }

@@ -82,9 +82,42 @@ class AgencyFlowSeeder extends Seeder
         }
 
         foreach ([
-            ['name' => 'Starter', 'slug' => 'starter', 'price_xaf' => 10000, 'features' => ['Gestion des voyages', 'Réservations', '1 agence']],
-            ['name' => 'Business', 'slug' => 'business', 'price_xaf' => 20000, 'features' => ['Tous les modules', 'Rapports avancés', 'Support prioritaire']],
-            ['name' => 'Premium', 'slug' => 'premium', 'price_xaf' => 35000, 'features' => ['Tous les modules', 'Multi-utilisateurs', 'Support prioritaire']],
+            [
+                'name' => 'Starter',
+                'slug' => 'starter',
+                'price_xaf' => 10000,
+                'features' => [
+                    'Voyages, réservations et billets',
+                    'Tableau de bord essentiel',
+                    'Gestion des clients et des colis',
+                    'Jusqu’à 3 utilisateurs',
+                    'Support standard',
+                ],
+            ],
+            [
+                'name' => 'Business',
+                'slug' => 'business',
+                'price_xaf' => 20000,
+                'features' => [
+                    'Tous les modules Starter',
+                    'Rapports financiers avancés',
+                    'Messagerie interne',
+                    'Jusqu’à 15 utilisateurs',
+                    'Support prioritaire',
+                ],
+            ],
+            [
+                'name' => 'Premium',
+                'slug' => 'premium',
+                'price_xaf' => 35000,
+                'features' => [
+                    'Tous les modules Business',
+                    'Rapports avancés et données consolidées',
+                    'Utilisateurs illimités',
+                    'Accompagnement dédié',
+                    'Configuration personnalisée',
+                ],
+            ],
         ] as $plan) {
             Plan::query()->updateOrCreate(['slug' => $plan['slug']], [
                 ...$plan,

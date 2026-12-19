@@ -10,6 +10,14 @@ type PaymentPage = { data: BillingPayment[] }
 
 const money = (value: number) => new Intl.NumberFormat('fr-CM').format(value) + ' FCFA'
 
+const planDifferences = [
+  { label: 'Modules opérationnels', starter: 'Essentiels', business: 'Tous', premium: 'Tous' },
+  { label: 'Rapports', starter: 'Indicateurs essentiels', business: 'Rapports avancés', premium: 'Rapports avancés + consolidation' },
+  { label: 'Utilisateurs', starter: 'Jusqu’à 3', business: 'Jusqu’à 15', premium: 'Illimité' },
+  { label: 'Messagerie interne', starter: '—', business: 'Incluse', premium: 'Incluse' },
+  { label: 'Support', starter: 'Standard', business: 'Prioritaire', premium: 'Accompagnement dédié' },
+]
+
 export default function BillingPage() {
   const [plans, setPlans] = useState<Plan[]>([])
   const [subscription, setSubscription] = useState<Subscription>(null)
@@ -76,6 +84,20 @@ export default function BillingPage() {
             </button>
           </article>
         })}</div>
+        {plans.length > 0 && <section className="table-card plan-comparison">
+          <div className="table-toolbar">
+            <div><h3>Comparer les offres</h3><span className="page-subtitle">Les principales différences entre Starter, Business et Premium.</span></div>
+          </div>
+          <div className="table-scroll">
+            <table>
+              <thead><tr><th>Fonctionnalité</th>{plans.map((plan) => <th key={plan.slug}>{plan.name}</th>)}</tr></thead>
+              <tbody>{planDifferences.map((difference) => <tr key={difference.label}>
+                <td><strong>{difference.label}</strong></td>
+                {plans.map((plan) => <td key={plan.slug}>{difference[plan.slug as 'starter' | 'business' | 'premium'] ?? '—'}</td>)}
+              </tr>)}</tbody>
+            </table>
+          </div>
+        </section>}
         {payments.length ? <section className="table-card billing-history"><div className="table-toolbar"><div><h3>Historique des paiements</h3><span className="page-subtitle">Transactions liées à vos abonnements</span></div></div><div className="table-scroll"><table><thead><tr><th>Formule</th><th>Référence</th><th>Date</th><th>Moyen</th><th>Montant</th><th>Statut</th></tr></thead><tbody>{payments.map((payment) => <tr key={payment.reference}><td>{payment.subscription?.plan?.name ?? '—'}</td><td>{payment.reference}</td><td>{payment.paid_at ? new Date(payment.paid_at).toLocaleDateString('fr-CM') : '—'}</td><td>{payment.method.replaceAll('_', ' ')}</td><td>{money(payment.amount_xaf)}</td><td><span className={`status-badge status-${payment.status}`}>{payment.status === 'pending' ? 'En attente' : payment.status === 'completed' ? 'Confirmé' : 'Refusé'}</span></td></tr>)}</tbody></table></div></section> : null}
       </>}
     </div>
