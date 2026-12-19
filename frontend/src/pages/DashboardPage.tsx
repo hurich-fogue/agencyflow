@@ -5,7 +5,7 @@ import {
 } from 'recharts'
 import {
   ArrowDownRight, ArrowUpRight, BusFront, ChartNoAxesCombined, CircleDollarSign,
-  MapPin, Package, Ticket, Wallet,
+  MapPin, Package, Ticket, Users, Wallet,
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api, getErrorMessage } from '../api'
@@ -141,12 +141,16 @@ export default function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [widgets, setWidgets] = useState<string[]>([])
 
   useEffect(() => {
     api.get<DashboardData>('/dashboard')
       .then(({ data: result }) => setData(result))
       .catch((reason: unknown) => setError(getErrorMessage(reason)))
       .finally(() => setLoading(false))
+    api.get<{ widgets: string[] }>('/dashboard/widgets')
+      .then(({ data: result }) => setWidgets(result.widgets))
+      .catch(() => setWidgets([]))
   }, [])
 
   if (loading) return <DashboardSkeleton />
@@ -158,9 +162,11 @@ export default function DashboardPage() {
   const reservationValues = data.charts.reservations.map((item) => item.reservations ?? 0)
   const expenseValues = data.charts.finance_comparison.map((item) => item.expenses ?? 0)
   const profitValues = data.charts.finance_comparison.map((item) => (item.revenue ?? 0) - (item.expenses ?? 0))
+  const widgetEnabled = (id: string) => widgets.length === 0 || widgets.includes(id)
   const stats = [
-    { title: 'Chiffre d’affaires', value: money(data.stats.revenue_xaf), detail: 'Paiements confirmés', icon: CircleDollarSign, color: 'primary', values: revenueValues },
+    { id: 'revenue', title: 'Chiffre d’affaires', value: money(data.stats.revenue_xaf), detail: 'Paiements confirmés', icon: CircleDollarSign, color: 'primary', values: revenueValues },
     {
+      id: 'reservations',
       title: 'Réservations',
       value: count(data.stats.reservations),
       detail: `${count(data.stats.passengers)} passager${data.stats.passengers === 1 ? '' : 's'} · ${count(data.stats.customers)} client${data.stats.customers === 1 ? '' : 's'}`,
@@ -168,8 +174,9 @@ export default function DashboardPage() {
       color: 'success',
       values: reservationValues,
     },
-    { title: 'Dépenses', value: money(data.stats.expenses_xaf), detail: `${count(data.stats.parcels)} colis enregistrés`, icon: Wallet, color: 'warning', values: expenseValues },
+    { id: 'expenses', title: 'Dépenses', value: money(data.stats.expenses_xaf), detail: `${count(data.stats.parcels)} colis enregistrés`, icon: Wallet, color: 'warning', values: expenseValues },
     {
+      id: 'profit',
       title: 'Bénéfice net',
       value: money(data.stats.profit_xaf),
       detail: `${count(data.stats.trips)} voyage${data.stats.trips === 1 ? '' : 's'} · ${count(data.stats.active_drivers)} chauffeur${data.stats.active_drivers === 1 ? '' : 's'} actif${data.stats.active_drivers === 1 ? '' : 's'}`,
@@ -177,16 +184,20 @@ export default function DashboardPage() {
       color: 'info',
       values: profitValues,
     },
+    { id: 'parcels', title: 'Colis', value: count(data.stats.parcels), detail: 'Colis enregistrés', icon: Package, color: 'info', values: [] },
+    { id: 'customers', title: 'Clients', value: count(data.stats.customers), detail: 'Clients enregistrés', icon: Users, color: 'secondary', values: [] },
+    { id: 'trips', title: 'Voyages', value: count(data.stats.trips), detail: 'Voyages enregistrés', icon: BusFront, color: 'success', values: [] },
   ]
 
   return (
     <div className="min-w-0">
       <h2 className="sr-only">Vue d’ensemble des opérations de l’agence</h2>
       <div className="humdash-stats grid gap-4 sm:grid-cols-2 lg:gap-6">
-        {stats.map((item) => <StatCard key={item.title} {...item} />)}
+        {stats.filter((item) => widgetEnabled(item.id)).map((item) => <StatCard key={item.title} {...item} />)}
       </div>
 
       <div className="mt-4 grid gap-4 lg:mt-6 lg:gap-6 xl:grid-cols-3">
+        {widgetEnabled('revenue_chart') && (
         <ChartCard title="Évolution des revenus" subtitle="12 derniers mois · FCFA" className="xl:col-span-2">
           <div className="card-body min-h-100 grow px-2 pt-2 pb-4 sm:px-5">
             <ResponsiveContainer width="100%" height={340}>
@@ -201,7 +212,9 @@ export default function DashboardPage() {
             </ResponsiveContainer>
           </div>
         </ChartCard>
+        )}
 
+        {widgetEnabled('expenses_chart') && (
         <ChartCard title="Répartition des dépenses" subtitle="Par catégorie · FCFA">
           <div className="card-body flex flex-col justify-between gap-5 px-5 pt-2 pb-5">
             <div className="relative">
@@ -243,9 +256,11 @@ export default function DashboardPage() {
             </ul>
           </div>
         </ChartCard>
+        )}
       </div>
 
       <div className="mt-4 grid gap-4 lg:mt-6 lg:gap-6 xl:grid-cols-2">
+        {widgetEnabled('reservations_chart') && (
         <ChartCard title="Réservations par mois" subtitle="Volume · 12 derniers mois">
           <div className="card-body min-h-80 grow px-2 pt-2 pb-4 sm:px-5">
             <ResponsiveContainer width="100%" height={280}>
@@ -259,7 +274,9 @@ export default function DashboardPage() {
             </ResponsiveContainer>
           </div>
         </ChartCard>
+        )}
 
+        {widgetEnabled('destinations') && (
         <ChartCard title="Destinations populaires" subtitle="Réservations confirmées · passagers">
           <div className="card-body px-5 pt-0 pb-3">
             {data.charts.destinations.length ? (
@@ -288,9 +305,11 @@ export default function DashboardPage() {
             ) : <EmptyChart />}
           </div>
         </ChartCard>
+        )}
       </div>
 
       <div className="mt-4 grid gap-4 lg:mt-6 lg:gap-6 xl:grid-cols-2">
+        {widgetEnabled('tickets') && (
         <ChartCard title="Disponibilité des billets" subtitle="Voyages programmés">
           {data.charts.tickets.some((item) => item.value > 0) ? (
             <div className="card-body px-2 pt-2 pb-4 sm:px-5">
@@ -306,7 +325,9 @@ export default function DashboardPage() {
             </div>
           ) : <EmptyChart />}
         </ChartCard>
+        )}
 
+        {widgetEnabled('driver_performance') && (
         <ChartCard title="Performance des chauffeurs" subtitle="Voyages et passagers transportés">
           {data.charts.driver_performance.length ? (
             <div className="card-body min-h-80 grow px-2 pt-2 pb-4 sm:px-5">
@@ -324,9 +345,11 @@ export default function DashboardPage() {
             </div>
           ) : <EmptyChart />}
         </ChartCard>
+        )}
       </div>
 
       <div className="mt-4 grid gap-4 lg:mt-6 lg:gap-6 xl:grid-cols-2">
+        {widgetEnabled('passengers') && (
         <ChartCard title="Évolution des passagers" subtitle="Places réservées · 12 derniers mois">
           <div className="card-body min-h-80 grow px-2 pt-2 pb-4 sm:px-5">
             <ResponsiveContainer width="100%" height={280}>
@@ -340,7 +363,9 @@ export default function DashboardPage() {
             </ResponsiveContainer>
           </div>
         </ChartCard>
+        )}
 
+        {widgetEnabled('finance_comparison') && (
         <ChartCard title="Recettes et dépenses" subtitle="Comparatif mensuel · FCFA">
           <div className="card-body min-h-80 grow px-2 pt-2 pb-4 sm:px-5">
             <ResponsiveContainer width="100%" height={280}>
@@ -356,8 +381,10 @@ export default function DashboardPage() {
             </ResponsiveContainer>
           </div>
         </ChartCard>
+        )}
       </div>
 
+      {widgetEnabled('upcoming_trips') && (
       <section className="card mt-4 border-0 lg:mt-6" data-reveal>
         <div className="card-header flex items-center justify-between gap-4 border-0 px-5 pt-5 pb-4">
           <div>
@@ -410,6 +437,7 @@ export default function DashboardPage() {
           )}
         </div>
       </section>
+      )}
     </div>
   )
 }

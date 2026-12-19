@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BillingController;
 use App\Http\Controllers\Api\CustomerController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\DashboardWidgetController;
 use App\Http\Controllers\Api\DriverAvailabilityController;
 use App\Http\Controllers\Api\DriverController;
 use App\Http\Controllers\Api\ExpenseController;
@@ -42,6 +43,8 @@ Route::middleware(['auth:sanctum', 'tenant'])->group(function (): void {
 
     Route::middleware('subscription.active')->group(function (): void {
         Route::get('/dashboard', DashboardController::class)->middleware('permission:dashboard.view');
+        Route::get('/dashboard/widgets', [DashboardWidgetController::class, 'show'])->middleware('permission:dashboard.view');
+        Route::put('/dashboard/widgets', [DashboardWidgetController::class, 'update'])->middleware('permission:dashboard.view');
         Route::get('/messages/staff', [MessagingController::class, 'staff']);
         Route::get('/messages/conversations', [MessagingController::class, 'index']);
         Route::post('/messages/conversations', [MessagingController::class, 'store']);

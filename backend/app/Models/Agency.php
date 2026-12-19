@@ -8,7 +8,12 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** @property int $id */
 class Agency extends Model
 {
-    protected $fillable = ['name', 'slug', 'email', 'phone', 'city', 'country', 'status'];
+    protected $fillable = ['name', 'slug', 'email', 'phone', 'city', 'country', 'status', 'dashboard_widgets'];
+
+    protected function casts(): array
+    {
+        return ['dashboard_widgets' => 'array'];
+    }
 
     public function users(): HasMany
     {

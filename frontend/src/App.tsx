@@ -8,6 +8,7 @@ import { startScrollReveal } from './scroll-reveal'
 
 const BillingPage = lazy(() => import('./pages/BillingPage'))
 const DashboardPage = lazy(() => import('./pages/DashboardPage'))
+const DashboardWidgetsPage = lazy(() => import('./pages/DashboardWidgetsPage'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
 const MessagesPage = lazy(() => import('./pages/MessagesPage'))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
@@ -45,6 +46,7 @@ function AppRoutes() {
           <Route path="/super-admin" element={<PlatformProtected><SuperAdminPage /></PlatformProtected>} />
           <Route path="/" element={<TenantProtected><DashboardLayout /></TenantProtected>}>
             <Route index element={<DashboardPage />} />
+            <Route path="dashboard/widgets" element={<DashboardWidgetsPage />} />
             <Route path="vehicles" element={<ResourcePage resource="vehicles" />} />
             <Route path="drivers" element={<ResourcePage resource="drivers" />} />
             <Route path="trips" element={<ResourcePage resource="trips" />} />

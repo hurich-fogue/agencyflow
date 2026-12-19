@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import {
   Archive, Bell, BusFront, ChartNoAxesCombined, CircleDollarSign, CreditCard,
-  LayoutDashboard, LogOut, Menu, MessageCircle, Moon, Package, Settings, Sun, Users, UserRound, X,
+  LayoutDashboard, LayoutGrid, LogOut, Menu, MessageCircle, Moon, Package, Settings, Sun, Users, UserRound, X,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth-context'
+import { api } from '../api'
 
 type NavItem = { label: string; path: string; icon: LucideIcon; permission?: string }
 const sections: { title: string; items: NavItem[] }[] = [
@@ -40,6 +41,7 @@ function pageTitle(pathname: string) {
   if (pathname === '/users') return 'Utilisateurs'
   if (pathname === '/notifications') return 'Notifications'
   if (pathname === '/messages') return 'Messagerie'
+  if (pathname === '/dashboard/widgets') return 'Widgets'
   return 'AgencyFlow'
 }
 
@@ -49,6 +51,13 @@ export default function DashboardLayout() {
   const location = useLocation()
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('agencyflow_theme') === 'dark')
+  const [premium, setPremium] = useState(false)
+
+  useEffect(() => {
+    api.get<{ plan?: { slug?: string } }>('/billing/subscription')
+      .then(({ data }) => setPremium(data.plan?.slug === 'premium'))
+      .catch(() => setPremium(false))
+  }, [])
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', darkMode)
@@ -109,6 +118,15 @@ export default function DashboardLayout() {
                       {label}
                     </NavLink>
                   ))}
+                  {premium && section.title === 'Vue d’ensemble' && (
+                    <NavLink
+                      to="/dashboard/widgets"
+                      onClick={() => setSidebarOpen(false)}
+                      className={({ isActive }) => `list-group-item list-group-item-action flex items-center gap-3 rounded-lg border-0 py-2.5 text-sm ${isActive ? 'active font-medium' : 'text-muted'}`}
+                    >
+                      <LayoutGrid size={18} strokeWidth={1.8} />Widgets
+                    </NavLink>
+                  )}
                 </div>
               </section>
             )
