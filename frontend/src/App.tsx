@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './auth'
 import { useAuth } from './auth-context'
 import DashboardLayout from './components/DashboardLayout'
+import { Skeleton, TableSkeleton } from './components/Skeleton'
 import { startScrollReveal } from './scroll-reveal'
 
 const BillingPage = lazy(() => import('./pages/BillingPage'))
@@ -36,7 +37,7 @@ function Guest({ children }: { children: React.ReactNode }) {
 
 function AppRoutes() {
   return (
-    <Suspense fallback={<div className="loading-state"><span className="spinner" />Chargement…</div>}>
+    <Suspense fallback={<div className="page-stack app-route-skeleton" aria-label="Chargement de la page" role="status"><div className="page-heading"><div><Skeleton className="skeleton-line skeleton-line-md" /><Skeleton className="skeleton-line skeleton-line-lg" /></div></div><TableSkeleton /></div>}>
       <Routes>
           <Route path="/login" element={<Guest><LoginPage /></Guest>} />
           <Route path="/register" element={<Guest><RegisterPage /></Guest>} />

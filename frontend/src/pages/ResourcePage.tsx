@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Archive, BusFront, CalendarDays, Check, ChevronLeft, ChevronRight, CirclePlus, Download, Edit3, History, LoaderCircle, MapPin, Search, Ticket, Trash2, X } from 'lucide-react'
 import { api, getErrorMessage } from '../api'
 import { useAuth } from '../auth-context'
+import { TableSkeleton } from '../components/Skeleton'
 
 type FieldType = 'text' | 'number' | 'email' | 'password' | 'date' | 'datetime-local' | 'select'
 type Option = { label: string; value: string }
@@ -391,7 +392,7 @@ export default function ResourcePage({ resource }: { resource: ResourceName }) {
             {search && <button type="button" className="clear-search" onClick={() => { setSearch(''); setSearchQuery('') }} aria-label="Effacer"><X size={14} /></button>}
           </form>
         </div>
-        {loading ? <div className="loading-state"><span className="spinner" />Chargement…</div> : rows.length === 0 ? <div className="empty-table"><Archive size={25} /><strong>Aucun élément pour le moment</strong><span>Ajoutez un nouvel élément pour commencer.</span></div> : (
+        {loading ? <TableSkeleton rows={7} /> : rows.length === 0 ? <div className="empty-table"><Archive size={25} /><strong>Aucun élément pour le moment</strong><span>Ajoutez un nouvel élément pour commencer.</span></div> : (
           <div className="table-scroll"><table><thead><tr>{details.columns.map((column) => <th key={column.key}>{column.label}</th>)}<th className="actions-heading">Actions</th></tr></thead><tbody>
             {rows.map((row) => <tr key={row.id}>
               {details.columns.map((column) => {

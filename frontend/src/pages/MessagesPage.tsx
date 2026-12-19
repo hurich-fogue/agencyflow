@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, MessageCircle, Plus, Search, Send, UserRound, X } from 'lucide-react'
 import { api, getErrorMessage } from '../api'
 import { useAuth } from '../auth-context'
+import { MessagesSkeleton } from '../components/Skeleton'
 
 type Contact = { id: number; name: string; email: string }
 type Message = {
@@ -150,10 +151,10 @@ export default function MessagesPage() {
     </div>
     {error && <div className="alert alert-error">{error}<button className="alert-close" aria-label="Fermer" onClick={() => setError('')}><X size={15} /></button></div>}
 
-    <section className={`messaging-panel${activeConversation ? ' messaging-has-active' : ''}`}>
+    {loading ? <MessagesSkeleton /> : <section className={`messaging-panel${activeConversation ? ' messaging-has-active' : ''}`}>
       <aside className="messaging-sidebar" aria-label="Conversations">
         <div className="messaging-sidebar-heading"><div><strong>Conversations</strong><span>{conversations.length} discussion{conversations.length === 1 ? '' : 's'}</span></div><button className="icon-button" aria-label="Nouveau message" title="Nouveau message" onClick={() => setStaffDialog(true)}><Plus size={18} /></button></div>
-        {loading ? <div className="loading-state"><span className="spinner" />Chargement…</div> : conversations.length ? <div className="messaging-thread-list">
+        {conversations.length ? <div className="messaging-thread-list">
           {conversations.map((conversation) => <button
             type="button"
             className={`messaging-thread${activeConversation?.id === conversation.id ? ' is-selected' : ''}`}
@@ -194,7 +195,7 @@ export default function MessagesPage() {
           </form>
         </> : <div className="messaging-empty-chat"><MessageCircle size={32} /><strong>Sélectionnez une conversation</strong><span>Ou commencez une nouvelle discussion avec votre équipe.</span><button className="button button-primary" onClick={() => setStaffDialog(true)}><Plus size={15} />Nouveau message</button></div>}
       </section>
-    </section>
+    </section>}
 
     {staffDialog && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setStaffDialog(false) }}>
       <section className="modal-card messaging-staff-modal" role="dialog" aria-modal="true" aria-labelledby="messaging-staff-title">

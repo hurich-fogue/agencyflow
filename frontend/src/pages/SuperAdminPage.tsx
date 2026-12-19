@@ -3,6 +3,7 @@ import { Building2, ChevronLeft, ChevronRight, Clock3, LogOut, Search, ShieldChe
 import { useNavigate } from 'react-router-dom'
 import { api, getErrorMessage } from '../api'
 import { useAuth } from '../auth-context'
+import { SuperAdminSkeleton } from '../components/Skeleton'
 
 type Agency = {
   id: number; name: string; email: string | null; city: string | null; status: string; users_count: number
@@ -92,7 +93,7 @@ export default function SuperAdminPage() {
     <div className="platform-content">
       <div className="page-heading"><div><p className="eyebrow">ESPACE PLATEFORME</p><h1>Administration SaaS</h1><p className="page-subtitle">Vue d’ensemble des agences et de leurs abonnements.</p></div></div>
       {error && <div className="alert alert-error">{error}</div>}
-      {loading ? <div className="loading-state"><span className="spinner" />Chargement…</div> : data && <>
+      {loading ? <SuperAdminSkeleton /> : data && <>
         <div className="stats-grid platform-stats">
           <article className="stat-card"><div className="stat-icon blue"><Building2 size={19} /></div><p className="stat-label">Agences</p><strong className="stat-value">{data.stats.agencies}</strong><span className="stat-detail">Comptes enregistrés</span></article>
           <article className="stat-card"><div className="stat-icon green"><ShieldCheck size={19} /></div><p className="stat-label">Actives</p><strong className="stat-value">{data.stats.active_agencies}</strong><span className="stat-detail">Accès disponibles</span></article>

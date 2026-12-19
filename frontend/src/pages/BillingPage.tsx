@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { BadgeCheck, Star } from 'lucide-react'
 import { api, getErrorMessage } from '../api'
+import { BillingSkeleton } from '../components/Skeleton'
 
 type Plan = { id: number; slug: string; name: string; price_xaf: number; duration_days: number; features: string[] }
 type Subscription = { status: string; starts_at: string; ends_at: string; plan: Plan } | null
@@ -60,7 +61,7 @@ export default function BillingPage() {
       <div className="page-heading"><div><p className="eyebrow">OFFRES ET FACTURATION</p><h1>Abonnement</h1><p className="page-subtitle">Choisissez une formule adaptée à votre activité.</p></div></div>
       {error && <div className="alert alert-error">{error}</div>}
       {notice && <div className="alert alert-success"><BadgeCheck size={17} />{notice}</div>}
-      {loading ? <div className="loading-state"><span className="spinner" />Chargement…</div> : <>
+      {loading ? <BillingSkeleton /> : <>
         {subscription && <section className="current-plan"><div className="current-plan-icon"><BadgeCheck size={22} /></div><div><span className="eyebrow">FORMULE ACTUELLE</span><h2>{subscription.plan?.name ?? 'Abonnement'}</h2><p>Expire le {new Date(subscription.ends_at).toLocaleDateString('fr-CM')} · {subscription.status}</p></div><strong>{money(subscription.plan?.price_xaf ?? 0)}<small> / mois</small></strong></section>}
         <label className="field payment-method"><span>Moyen de paiement</span><select value={method} onChange={(event) => setMethod(event.target.value)}><option value="mobile_money">Mobile Money</option><option value="cash">Espèces</option><option value="bank_transfer">Virement bancaire</option><option value="card">Carte</option></select></label>
         <div className="plans-grid">{plans.map((plan, index) => {

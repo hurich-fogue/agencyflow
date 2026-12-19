@@ -9,6 +9,7 @@ import {
 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { api, getErrorMessage } from '../api'
+import { DashboardSkeleton } from '../components/Skeleton'
 
 type MonthValue = { month: string; revenue?: number; reservations?: number; passengers?: number; expenses?: number }
 type UpcomingTrip = {
@@ -148,7 +149,7 @@ export default function DashboardPage() {
       .finally(() => setLoading(false))
   }, [])
 
-  if (loading) return <div className="loading-state"><span className="spinner" />Chargement des statistiques…</div>
+  if (loading) return <DashboardSkeleton />
   if (error || !data) return <div className="alert alert-error">{error || 'Les données du tableau de bord sont indisponibles.'}</div>
 
   const expenseTotal = data.charts.expenses_by_category.reduce((total, item) => total + item.amount, 0)
