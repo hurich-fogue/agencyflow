@@ -1,28 +1,22 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { api } from './api'
+import { api, setApiToken } from './api'
 import { AuthContext } from './auth-context'
 import type { AppUser, AuthContextValue } from './auth-context'
 
 type AuthResponse = { token: string; user: AppUser }
 
-function readUser(): AppUser | null {
-  try {
-    const raw = localStorage.getItem('agencyflow_user')
-    return raw ? JSON.parse(raw) as AppUser : null
-  } catch {
-    localStorage.removeItem('agencyflow_user')
-    return null
-  }
-}
+localStorage.removeItem('agencyflow_token')
+localStorage.removeItem('agencyflow_user')
+sessionStorage.removeItem('agencyflow_token')
+sessionStorage.removeItem('agencyflow_user')
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('agencyflow_token'))
-  const [user, setUser] = useState<AppUser | null>(readUser)
+  const [token, setToken] = useState<string | null>(null)
+  const [user, setUser] = useState<AppUser | null>(null)
 
   function saveAuth(data: AuthResponse) {
-    localStorage.setItem('agencyflow_token', data.token)
-    localStorage.setItem('agencyflow_user', JSON.stringify(data.user))
+    setApiToken(data.token)
     setToken(data.token)
     setUser(data.user)
   }
@@ -43,8 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       await api.post('/auth/logout')
     } finally {
-      localStorage.removeItem('agencyflow_token')
-      localStorage.removeItem('agencyflow_user')
+      setApiToken(null)
       setToken(null)
       setUser(null)
     }
