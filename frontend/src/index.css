@@ -480,6 +480,18 @@ html.dark .demo-hint { color: #aab8cd; background: #202d43; }
   background: var(--background-color-default);
   padding-inline: 1.5rem;
   box-shadow: 0 2px 8px rgb(23 36 59 / 3%);
+  transition: top .22s ease, margin .22s ease, width .22s ease, border-radius .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.hum-topbar-floating {
+  top: 10px;
+  width: calc(100% - 24px);
+  min-height: 64px;
+  margin: 10px 12px 0;
+  border: 1px solid var(--border-color-subtle);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--background-color-default) 94%, transparent);
+  box-shadow: 0 12px 34px rgb(23 36 59 / 16%);
+  backdrop-filter: blur(14px);
 }
 .hum-topbar-heading {
   display: flex;

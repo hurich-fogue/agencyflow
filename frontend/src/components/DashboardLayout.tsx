@@ -52,6 +52,14 @@ export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('agencyflow_theme') === 'dark')
   const [premium, setPremium] = useState(false)
+  const [topbarFloating, setTopbarFloating] = useState(false)
+
+  useEffect(() => {
+    const updateTopbar = () => setTopbarFloating(window.scrollY > 36)
+    updateTopbar()
+    window.addEventListener('scroll', updateTopbar, { passive: true })
+    return () => window.removeEventListener('scroll', updateTopbar)
+  }, [])
 
   useEffect(() => {
     api.get<{ plan?: { slug?: string } }>('/billing/subscription')
@@ -150,7 +158,7 @@ export default function DashboardLayout() {
       </aside>
 
       <div className="flex min-h-dvh min-w-0 flex-col">
-        <header className="hum-topbar">
+        <header className={`hum-topbar${topbarFloating ? ' hum-topbar-floating' : ''}`}>
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <button type="button" className="btn btn-icon lg:hidden" aria-label="Ouvrir le menu" onClick={() => setSidebarOpen(true)}>
               <Menu size={19} />
