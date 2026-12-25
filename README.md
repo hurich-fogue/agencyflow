@@ -12,6 +12,10 @@ MySQL 8    Données opérationnelles, abonnements et permissions
 
 Les données d’exploitation sont rattachées à `agency_id`. Les modèles tenant utilisent une portée Eloquent fermée par défaut; le middleware d’authentification établit le tenant à partir de l’utilisateur, et les clés étrangères composées empêchent également de relier des enregistrements de deux agences. Les routes de plateforme Super Admin sont isolées des routes tenant.
 
+## Interface
+
+L’interface s’inspire de la structure Sneat pour les cartes, la sidebar verticale, la barre supérieure, les espacements et les états visuels. Le thème est adapté aux couleurs AgencyFlow. La licence MIT de Sneat est conservée dans `frontend/src/vendor/SNEAT-LICENSE-MIT.txt`.
+
 ## Modules livrés
 
 - Authentification par jeton Sanctum, inscription d’agence et gestion des utilisateurs par rôle.
