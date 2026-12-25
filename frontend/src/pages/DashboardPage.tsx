@@ -17,7 +17,6 @@ import {
   CircleDollarSign,
   Clock3,
   Package,
-  Sparkles,
   Ticket,
   Users,
 } from 'lucide-react'
@@ -115,7 +114,6 @@ export default function DashboardPage() {
           <h2><em>Agency</em> Dashboard</h2>
           <small>Votre activité, vos opérations et vos performances en un seul espace.</small>
         </div>
-        <button className="nexa-new-task" type="button"><Sparkles size={16} /> Nouvelle action</button>
       </div>
 
       <section className="nexa-metrics stagger-group" aria-label="Indicateurs principaux">
