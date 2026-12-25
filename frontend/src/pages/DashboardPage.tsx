@@ -97,7 +97,7 @@ export default function DashboardPage() {
   if (error || !data) return <div className="alert alert-error">{error || 'Les données du tableau de bord sont indisponibles.'}</div>
 
   const expenseTotal = data.charts.expenses_by_category.reduce((total, item) => total + item.amount, 0)
-  const usageColors = ['#315ce8', '#7a8cb9', '#a66d48', '#c8c0b6']
+  const usageColors = ['#315ce8', '#7a8cb9', '#9aa8bf', '#c8c0b6']
 
   const metrics = [
     { label: 'Chiffre d’affaires', value: money(data.stats.revenue_xaf), delta: '+18.4%', icon: CircleDollarSign },
@@ -138,15 +138,15 @@ export default function DashboardPage() {
                 <AreaChart data={data.charts.revenue} margin={{ top: 12, right: 8, bottom: 0, left: 0 }}>
                   <defs>
                     <linearGradient id="nexaRevenue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#a66d48" stopOpacity={0.28} />
-                      <stop offset="100%" stopColor="#a66d48" stopOpacity={0} />
+                      <stop offset="0%" stopColor="#315ce8" stopOpacity={0.24} />
+                      <stop offset="100%" stopColor="#315ce8" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(91,67,48,.12)" />
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(49,92,232,.10)" />
                   <XAxis dataKey="month" tickLine={false} axisLine={false} tick={{ fontSize: 10 }} />
                   <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 10 }} width={38} />
                   <Tooltip content={<ChartTip />} />
-                  <Area type="monotone" dataKey="revenue" name="Revenus" stroke="#8e5a38" strokeWidth={2.4} fill="url(#nexaRevenue)" />
+                  <Area type="monotone" dataKey="revenue" name="Revenus" stroke="#315ce8" strokeWidth={2.4} fill="url(#nexaRevenue)" />
                 </AreaChart>
               </ResponsiveContainer>
             ) : <div className="nexa-empty">Aucune donnée disponible</div>}
