@@ -30,6 +30,12 @@ export default function SuperAdminPage() {
   const [agencyStatus, setAgencyStatus] = useState('')
   const [page, setPage] = useState(1)
   const [refreshKey, setRefreshKey] = useState(0)
+  const [today, setToday] = useState('')
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setToday(new Intl.DateTimeFormat('fr-CM', { dateStyle: 'medium' }).format(new Date())))
+    return () => window.clearTimeout(timer)
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -91,16 +97,19 @@ export default function SuperAdminPage() {
   return <main className="platform-page">
     <header className="platform-topbar"><div className="brand-row"><div className="brand-mark"><ShieldCheck size={21} /></div><span className="brand-name">Agency<span>Flow</span> <small>PLATFORM</small></span></div><div className="profile-summary"><div className="profile-avatar">SA</div><div className="profile-copy"><strong>{user?.name}</strong><span>Super administrateur</span></div><button className="icon-button" onClick={() => void logout()} aria-label="Déconnexion"><LogOut size={18} /></button></div></header>
     <div className="platform-content">
-      <div className="page-heading"><div><p className="eyebrow">ESPACE PLATEFORME</p><h1>Administration SaaS</h1><p className="page-subtitle">Vue d’ensemble des agences et de leurs abonnements.</p></div></div>
+      <div className="nexa-welcome nexa-platform-welcome">
+        <div><p>07 / Plateforme</p><h2><em>Agency</em> Platform</h2><small>Vue d’ensemble des agences, abonnements et paiements.</small></div>
+        {today && <span className="nexa-date-pill">{today}</span>}
+      </div>
       {error && <div className="alert alert-error">{error}</div>}
       {loading ? <SuperAdminSkeleton /> : data && <>
-        <div className="stats-grid platform-stats">
-          <article className="stat-card"><div className="stat-icon blue"><Building2 size={19} /></div><p className="stat-label">Agences</p><strong className="stat-value">{data.stats.agencies}</strong><span className="stat-detail">Comptes enregistrés</span></article>
-          <article className="stat-card"><div className="stat-icon green"><ShieldCheck size={19} /></div><p className="stat-label">Actives</p><strong className="stat-value">{data.stats.active_agencies}</strong><span className="stat-detail">Accès disponibles</span></article>
-          <article className="stat-card"><div className="stat-icon orange"><Users size={19} /></div><p className="stat-label">Suspendues</p><strong className="stat-value">{data.stats.suspended_agencies}</strong><span className="stat-detail">Nécessitent une action</span></article>
-          <article className="stat-card"><div className="stat-icon purple"><Building2 size={19} /></div><p className="stat-label">Revenu mensuel actif</p><strong className="stat-value">{new Intl.NumberFormat('fr-CM').format(data.stats.monthly_recurring_revenue_xaf)} FCFA</strong><span className="stat-detail">Abonnements non expirés</span></article>
-          <article className="stat-card"><div className="stat-icon teal"><Users size={19} /></div><p className="stat-label">Utilisateurs d’agence</p><strong className="stat-value">{data.stats.agency_users}</strong><span className="stat-detail">Comptes rattachés aux agences</span></article>
-          <article className="stat-card"><div className="stat-icon orange"><Clock3 size={19} /></div><p className="stat-label">Expirent sous 7 jours</p><strong className="stat-value">{data.stats.expiring_subscriptions}</strong><span className="stat-detail">Abonnements à surveiller</span></article>
+        <div className="nexa-metrics nexa-platform-metrics stagger-group">
+          <article className="nexa-metric glass-panel"><div className="nexa-metric-label"><Building2 size={17} /><span>Agences</span></div><strong>{data.stats.agencies}</strong><div className="nexa-metric-footer"><span>Plateforme</span><small>Comptes</small></div></article>
+          <article className="nexa-metric glass-panel"><div className="nexa-metric-label"><ShieldCheck size={17} /><span>Actives</span></div><strong>{data.stats.active_agencies}</strong><div className="nexa-metric-footer"><span>Accès</span><small>Disponibles</small></div></article>
+          <article className="nexa-metric glass-panel"><div className="nexa-metric-label"><Users size={17} /><span>Suspendues</span></div><strong>{data.stats.suspended_agencies}</strong><div className="nexa-metric-footer"><span>Action</span><small>Requise</small></div></article>
+          <article className="nexa-metric glass-panel"><div className="nexa-metric-label"><Building2 size={17} /><span>Revenu mensuel</span></div><strong>{new Intl.NumberFormat('fr-CM').format(data.stats.monthly_recurring_revenue_xaf)} FCFA</strong><div className="nexa-metric-footer"><span>Actif</span><small>Abonnements</small></div></article>
+          <article className="nexa-metric glass-panel"><div className="nexa-metric-label"><Users size={17} /><span>Utilisateurs</span></div><strong>{data.stats.agency_users}</strong><div className="nexa-metric-footer"><span>Tous</span><small>Comptes agence</small></div></article>
+          <article className="nexa-metric glass-panel"><div className="nexa-metric-label"><Clock3 size={17} /><span>Expirent sous 7 jours</span></div><strong>{data.stats.expiring_subscriptions}</strong><div className="nexa-metric-footer"><span>À surveiller</span><small>Abonnements</small></div></article>
         </div>
         <section className="table-card platform-table">
           <div className="table-toolbar platform-agency-toolbar">

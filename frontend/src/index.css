@@ -168,9 +168,9 @@ html.dark .skeleton-table-row { border-color: #29364d; }
 /* AI dashboard glass theme */
 .humdash-shell {
   background:
-    linear-gradient(120deg, rgba(246, 243, 235, .88), rgba(236, 230, 218, .76)),
-    url('/dashboard-theme.webp') center / cover fixed;
-  background-blend-mode: screen, luminosity;
+    radial-gradient(circle at 82% 8%, rgba(49,92,232,.10), transparent 24rem),
+    radial-gradient(circle at 18% 82%, rgba(166,109,72,.10), transparent 28rem),
+    linear-gradient(145deg, #f7f8fb 0%, #f2f4f8 55%, #f8f5f1 100%);
 }
 .humdash-shell .hum-sidebar,
 .humdash-shell .hum-topbar {
@@ -215,6 +215,57 @@ html.dark .skeleton-table-row { border-color: #29364d; }
 }
 .nexa-panel:hover::after,
 .nexa-metric:hover::after { transform: translateX(120%); }
+.nexa-date-pill {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  padding: 0 13px;
+  border: 1px solid rgba(99,78,58,.12);
+  border-radius: 999px;
+  color: #806d60;
+  background: rgba(255,255,255,.58);
+  box-shadow: 0 8px 22px rgba(76,55,38,.07);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.nexa-platform-welcome { max-width: 1390px; margin: 0 auto 18px; }
+.nexa-platform-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 18px; }
+.nexa-platform-metrics .nexa-metric { min-height: 118px; }
+.platform-page {
+  background:
+    radial-gradient(circle at 82% 8%, rgba(49,92,232,.10), transparent 24rem),
+    radial-gradient(circle at 18% 82%, rgba(166,109,72,.10), transparent 28rem),
+    linear-gradient(145deg, #f7f8fb 0%, #f2f4f8 55%, #f8f5f1 100%);
+}
+.platform-topbar {
+  height: 76px;
+  border-bottom: 1px solid rgba(99,78,58,.12);
+  background: rgba(250,248,242,.78) !important;
+  backdrop-filter: blur(18px) saturate(130%);
+}
+.platform-content { max-width: 1390px; padding: 28px 5vw 48px; }
+.platform-table,
+.platform-content .table-card {
+  border: 1px solid rgba(255,255,255,.68);
+  border-radius: 18px;
+  background: rgba(255,255,255,.62);
+  box-shadow: 0 18px 45px rgba(76,55,38,.08), inset 0 1px 0 rgba(255,255,255,.72);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+.platform-table .table-toolbar {
+  border-bottom: 1px solid rgba(99,78,58,.1);
+  background: transparent;
+}
+.platform-table th {
+  color: #806d60;
+  background: rgba(255,255,255,.28);
+  font-size: 10px;
+}
+.platform-table td { border-color: rgba(99,78,58,.08); }
+.platform-table tbody tr:hover { background: rgba(184,143,111,.08); }
+.platform-status-filter { border-color: rgba(99,78,58,.14); background: rgba(255,255,255,.72); }
+@media (max-width:900px) { .nexa-platform-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width:560px) { .nexa-platform-metrics { grid-template-columns: minmax(0,1fr); } .nexa-platform-welcome { align-items:flex-start;flex-direction:column; } }
 .glass-panel {
   border: 1px solid rgba(255, 255, 255, .68);
   background: rgba(255, 255, 255, .56);
@@ -265,9 +316,9 @@ html.dark .skeleton-table-row { border-color: #29364d; }
 
 html.dark .humdash-shell {
   background:
-    linear-gradient(120deg, rgba(24,20,17,.82), rgba(47,38,31,.72)),
-    url('/dashboard-theme.webp') center / cover fixed;
-  background-blend-mode: multiply, luminosity;
+    radial-gradient(circle at 82% 8%, rgba(49,92,232,.16), transparent 24rem),
+    radial-gradient(circle at 18% 82%, rgba(166,109,72,.12), transparent 28rem),
+    linear-gradient(145deg, #171d29 0%, #1d2432 58%, #221e1b 100%);
 }
 html.dark .humdash-shell .hum-sidebar,
 html.dark .humdash-shell .hum-topbar { background: rgba(30,26,23,.72) !important; }

@@ -97,7 +97,7 @@ export default function DashboardPage() {
   if (error || !data) return <div className="alert alert-error">{error || 'Les données du tableau de bord sont indisponibles.'}</div>
 
   const expenseTotal = data.charts.expenses_by_category.reduce((total, item) => total + item.amount, 0)
-  const usageColors = ['#9a6541', '#d0a67f', '#6f4937', '#c8c0b6']
+  const usageColors = ['#315ce8', '#7a8cb9', '#a66d48', '#c8c0b6']
 
   const metrics = [
     { label: 'Chiffre d’affaires', value: money(data.stats.revenue_xaf), delta: '+18.4%', icon: CircleDollarSign },
