@@ -19,7 +19,7 @@ export function startScrollReveal(root: ParentNode = document): () => void {
 
   const observeElements = () => {
     root.querySelectorAll<HTMLElement>(
-      '.page-heading, .table-card, .notifications-card, .messaging-panel, .plan-card, .stat-card, .chart-card, .card',
+      '.page-heading, .table-card, .notifications-card, .messaging-panel, .plan-card, .stat-card, .chart-card, .card, .nexa-panel, .nexa-metric',
     ).forEach((element) => element.setAttribute('data-reveal', ''))
     root.querySelectorAll<HTMLElement>('[data-reveal]:not(.is-visible)').forEach((element) => observer.observe(element))
   }

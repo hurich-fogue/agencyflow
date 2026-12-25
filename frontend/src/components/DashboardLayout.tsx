@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   Archive, Bell, BusFront, ChartNoAxesCombined, CircleDollarSign, CreditCard,
   LayoutDashboard, LayoutGrid, LogOut, Menu, MessageCircle, Moon, Package, Settings, Sun, Users, UserRound, X,
@@ -53,6 +53,59 @@ export default function DashboardLayout() {
   const [darkMode, setDarkMode] = useState(() => localStorage.getItem('agencyflow_theme') === 'dark')
   const [premium, setPremium] = useState(false)
   const [topbarFloating, setTopbarFloating] = useState(false)
+  const dashboardMainRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const main = dashboardMainRef.current
+    if (!main) return
+
+    let resetTimer: number | undefined
+    let touchStartY = 0
+    let touchActive = false
+
+    const isAtPageBottom = () => {
+      const remaining = document.documentElement.scrollHeight - (window.scrollY + window.innerHeight)
+      return remaining <= 8
+    }
+
+    const bounce = (distance = 12) => {
+      window.clearTimeout(resetTimer)
+      main.style.setProperty('--bottom-bounce', `${-Math.min(distance, 18)}px`)
+      resetTimer = window.setTimeout(() => main.style.setProperty('--bottom-bounce', '0px'), 140)
+    }
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY > 0 && isAtPageBottom()) bounce(8 + Math.min(Math.abs(event.deltaY) / 28, 10))
+    }
+
+    const onTouchStart = (event: TouchEvent) => {
+      touchStartY = event.touches[0]?.clientY ?? 0
+      touchActive = isAtPageBottom()
+    }
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (!touchActive) return
+      const currentY = event.touches[0]?.clientY ?? touchStartY
+      if (currentY < touchStartY) bounce(Math.min((touchStartY - currentY) * 0.18, 18))
+    }
+
+    const onTouchEnd = () => {
+      touchActive = false
+      main.style.setProperty('--bottom-bounce', '0px')
+    }
+
+    window.addEventListener('wheel', onWheel, { passive: true })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: true })
+    window.addEventListener('touchend', onTouchEnd)
+    return () => {
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
+      window.removeEventListener('touchend', onTouchEnd)
+      window.clearTimeout(resetTimer)
+    }
+  }, [])
 
   useEffect(() => {
     const updateTopbar = () => setTopbarFloating(window.scrollY > 36)
@@ -181,7 +234,7 @@ export default function DashboardLayout() {
             </div>
           </div>
         </header>
-        <main className="hum-dashboard-main grow p-4 sm:p-6 lg:p-8"><Outlet /></main>
+        <main ref={dashboardMainRef} className="hum-dashboard-main grow p-4 sm:p-6 lg:p-8"><Outlet /></main>
       </div>
     </div>
   )
